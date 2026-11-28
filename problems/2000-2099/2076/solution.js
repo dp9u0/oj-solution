@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=2076 lang=javascript
+ * @lc app=leetcode.cn id=2076 lang=javascript
  *
- * [2076] Process Restricted Friend Requests
+ * [2076] 处理含限制条件的好友请求
  */
 
 // @lc code=start
@@ -12,37 +12,49 @@
  * @return {boolean[]}
  */
 var friendRequests = function(n, restrictions, requests) {
-    const parent = Array.from({ length: n }, (_, i) => i);
-    const rank = new Array(n).fill(0);
+    const parent = new Array(n);
+    for (let i = 0; i < n; i++) parent[i] = i;
 
-    const find = (x) => {
-        if (parent[x] !== x) parent[x] = find(parent[x]);
-        return parent[x];
-    };
+    function find(x) {
+        while (parent[x] !== x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
 
-    const union = (a, b) => {
-        const ra = find(a), rb = find(b);
-        if (ra === rb) return;
-        if (rank[ra] < rank[rb]) parent[ra] = rb;
-        else if (rank[ra] > rank[rb]) parent[rb] = ra;
-        else { parent[rb] = ra; rank[ra]++; }
-    };
-
-    return requests.map(([u, v]) => {
-        if (find(u) === find(v)) return true;
+    const result = new Array(requests.length);
+    for (let j = 0; j < requests.length; j++) {
+        const ru = find(requests[j][0]);
+        const rv = find(requests[j][1]);
+        if (ru === rv) {
+            result[j] = true;
+            continue;
+        }
+        let blocked = false;
         for (const [x, y] of restrictions) {
-            if ((find(x) === find(u) && find(y) === find(v)) ||
-                (find(x) === find(v) && find(y) === find(u))) {
-                return false;
+            const rx = find(x);
+            const ry = find(y);
+            if ((rx === ru && ry === rv) || (rx === rv && ry === ru)) {
+                blocked = true;
+                break;
             }
         }
-        union(u, v);
-        return true;
-    });
+        if (blocked) {
+            result[j] = false;
+        } else {
+            parent[ru] = rv;
+            result[j] = true;
+        }
+    }
+    return result;
 };
 // @lc code=end
 
 // TEST:
-console.log(JSON.stringify(friendRequests(3, [[0,1]], [[0,2],[2,1]]))); // [true,false]
-console.log(JSON.stringify(friendRequests(3, [[0,1]], [[1,2],[0,2]]))); // [true,false]
-console.log(JSON.stringify(friendRequests(5, [[0,1],[1,2],[2,3]], [[0,4],[1,2],[3,1],[3,4]]))); // [true,false,true,false]
+console.log(friendRequests(3, [[0, 1]], [[0, 2], [2, 1]])); // [true, false]
+console.log(friendRequests(3, [[0, 1]], [[1, 2], [0, 2]])); // [true, false]
+console.log(friendRequests(5, [[0, 1], [1, 2], [2, 3]], [[0, 4], [1, 2], [3, 1], [3, 4]])); // [true, false, true, false]
+console.log(friendRequests(2, [], [[0, 1]])); // [true]
+console.log(friendRequests(4, [[0, 2], [1, 3]], [[0, 1], [2, 3], [0, 3], [1, 2]])); // [true, true, false, false]
+console.log(friendRequests(6, [[0, 3], [1, 4]], [[0, 1], [3, 4], [1, 3], [0, 4], [2, 5]])); // [true, true, false, false, true]

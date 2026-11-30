@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode.cn id=101239 lang=javascript
+ * @lc app=leetcode.cn id=4125 lang=javascript
  *
- * [101239] 找出镜像例外
+ * [4125] 找出镜像例外
  */
 
 // @lc code=start

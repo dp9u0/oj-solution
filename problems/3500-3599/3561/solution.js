@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=3561 lang=javascript
+ * @lc app=leetcode.cn id=3561 lang=javascript
  *
- * [3561] Resulting String After Adjacent Removals
+ * [3561] 移除相邻字符
  */
 
 // @lc code=start
@@ -10,27 +10,28 @@
  * @return {string}
  */
 var resultingString = function(s) {
-  const stack = [];
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if (stack.length > 0) {
-      const d = Math.abs(stack[stack.length - 1] - c);
-      if (d === 1 || d === 25) {
-        stack.pop();
-        continue;
-      }
+    const isAdjacent = (a, b) => {
+        const diff = Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
+        return diff === 1 || diff === 25; // 25: cyclic 'a'/'z'
+    };
+
+    const stack = [];
+    for (const ch of s) {
+        if (stack.length > 0 && isAdjacent(stack[stack.length - 1], ch)) {
+            stack.pop();
+        } else {
+            stack.push(ch);
+        }
     }
-    stack.push(c);
-  }
-  return String.fromCharCode(...stack);
+    return stack.join('');
 };
 // @lc code=end
 
 // TEST:
-console.log(resultingString("abc")); // "c"
-console.log(resultingString("adcb")); // ""
-console.log(resultingString("zadb")); // "db"
-console.log(resultingString("a")); // "a"
-console.log(resultingString("zyxwv")); // ""
-console.log(resultingString("bacb")); // ""
-console.log(resultingString("acb")); // "a"
+console.log(resultingString("abc") === "c"); // true
+console.log(resultingString("adcb") === ""); // true
+console.log(resultingString("zadb") === "db"); // true
+console.log(resultingString("a") === "a"); // single char, unchanged
+console.log(resultingString("az") === ""); // cyclic a/z pair
+console.log(resultingString("aabb") === ""); // "aabb" -> "ab" -> ""
+console.log(resultingString("zaa") === "a"); // remove "za", left "a"

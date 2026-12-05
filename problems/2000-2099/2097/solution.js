@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=2097 lang=javascript
+ * @lc app=leetcode.cn id=2097 lang=javascript
  *
- * [2097] Valid Arrangement of Pairs
+ * [2097] 合法重新排列数对
  */
 
 // @lc code=start
@@ -10,45 +10,56 @@
  * @return {number[][]}
  */
 var validArrangement = function(pairs) {
-    const adj = new Map();
-    const deg = new Map();
+  const adj = new Map(); // node -> 出边邻接点列表（尾部 pop 取边，O(1)）
+  const out = new Map(); // 出度
+  const inDeg = new Map(); // 入度
 
-    for (const [u, v] of pairs) {
-        if (!adj.has(u)) adj.set(u, []);
-        adj.get(u).push(v);
-        deg.set(u, (deg.get(u) || 0) + 1);
-        deg.set(v, (deg.get(v) || 0) - 1);
-    }
+  for (const [u, v] of pairs) {
+    if (!adj.has(u)) adj.set(u, []);
+    adj.get(u).push(v);
+    out.set(u, (out.get(u) || 0) + 1);
+    inDeg.set(v, (inDeg.get(v) || 0) + 1);
+  }
 
-    let start = pairs[0][0];
-    for (const [node, d] of deg) {
-        if (d === 1) { start = node; break; }
+  // 起点：出度 - 入度 == 1 的节点；全部平衡则为欧拉回路，任取起点
+  let start = pairs[0][0];
+  for (const [node, o] of out) {
+    if (o - (inDeg.get(node) || 0) === 1) {
+      start = node;
+      break;
     }
+  }
 
-    const result = [];
-    const stack = [start];
-    while (stack.length > 0) {
-        const u = stack[stack.length - 1];
-        const edges = adj.get(u);
-        if (edges && edges.length > 0) {
-            stack.push(edges.pop());
-        } else {
-            result.push(stack.pop());
-        }
+  // 迭代 Hierholzer：无出边时弹栈记录，最终得到逆序欧拉路径
+  const stack = [start];
+  const path = [];
+  while (stack.length) {
+    const node = stack[stack.length - 1];
+    const neighbors = adj.get(node);
+    if (neighbors && neighbors.length) {
+      stack.push(neighbors.pop());
+    } else {
+      path.push(stack.pop());
     }
+  }
 
-    result.reverse();
-    const ans = [];
-    for (let i = 0; i < result.length - 1; i++) {
-        ans.push([result[i], result[i + 1]]);
-    }
-    return ans;
+  path.reverse();
+  const result = [];
+  for (let i = 0; i + 1 < path.length; i++) {
+    result.push([path[i], path[i + 1]]);
+  }
+  return result;
 };
 // @lc code=end
 
 // TEST:
-console.log(JSON.stringify(validArrangement([[5,1],[4,5],[11,9],[9,4]])));
-console.log(JSON.stringify(validArrangement([[1,3],[3,2],[2,1]])));
-console.log(JSON.stringify(validArrangement([[1,2],[1,3],[2,1]])));
-console.log(JSON.stringify(validArrangement([[1,2]])));
-console.log(JSON.stringify(validArrangement([[0,1],[1,2],[2,0]])));
+const assert = (actual, expected) => {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log(ok ? 'PASS' : `FAIL: got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
+};
+
+assert(validArrangement([[5, 1], [4, 5], [11, 9], [9, 4]]), [[11, 9], [9, 4], [4, 5], [5, 1]]);
+assert(validArrangement([[1, 3], [3, 2], [2, 1]]), [[1, 3], [3, 2], [2, 1]]);
+assert(validArrangement([[1, 2], [1, 3], [2, 1]]), [[1, 2], [2, 1], [1, 3]]);
+assert(validArrangement([[1, 2]]), [[1, 2]]);
+assert(validArrangement([[3, 4], [4, 5], [5, 3], [1, 2], [2, 3]]), [[1, 2], [2, 3], [3, 4], [4, 5], [5, 3]]);

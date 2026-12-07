@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=2256 lang=javascript
+ * @lc app=leetcode.cn id=2256 lang=javascript
  *
- * [2256] Minimum Average Difference
+ * [2256] 最小平均差
  */
 
 // @lc code=start
@@ -10,24 +10,33 @@
  * @return {number}
  */
 var minimumAverageDifference = function(nums) {
-    const n = nums.length;
-    const totalSum = nums.reduce((s, v) => s + v, 0);
-    let prefixSum = 0, minDiff = Infinity, result = 0;
-    for (let i = 0; i < n; i++) {
-        prefixSum += nums[i];
-        const leftAvg = Math.floor(prefixSum / (i + 1));
-        const rightAvg = i === n - 1 ? 0 : Math.floor((totalSum - prefixSum) / (n - i - 1));
-        const diff = Math.abs(leftAvg - rightAvg);
-        if (diff < minDiff) {
-            minDiff = diff;
-            result = i;
-        }
+  const n = nums.length;
+  let total = 0;
+  for (const num of nums) total += num;
+
+  let prefixSum = 0;
+  let minDiff = Infinity;
+  let ans = 0;
+  for (let i = 0; i < n; i++) {
+    prefixSum += nums[i];
+    const prefixAvg = Math.floor(prefixSum / (i + 1));
+    const suffixCount = n - i - 1;
+    const suffixAvg = suffixCount === 0 ? 0 : Math.floor((total - prefixSum) / suffixCount);
+    const diff = Math.abs(prefixAvg - suffixAvg);
+    if (diff < minDiff) {
+      minDiff = diff;
+      ans = i;
     }
-    return result;
+  }
+  return ans;
 };
 // @lc code=end
 
 // TEST:
-console.log(minimumAverageDifference([2,5,3,9,5,3])); // 3
-console.log(minimumAverageDifference([0]));            // 0
-console.log(minimumAverageDifference([1,2,3,4,5]));    // 2
+console.log(minimumAverageDifference([2, 5, 3, 9, 5, 3])); // 3
+console.log(minimumAverageDifference([0])); // 0
+console.log(minimumAverageDifference([1, 2, 3, 4, 5])); // 0
+console.log(minimumAverageDifference([4, 2, 0])); // 2
+console.log(minimumAverageDifference([100000, 0, 100000])); // 0
+console.log(minimumAverageDifference([5, 4, 3, 2, 1])); // 1
+console.log(minimumAverageDifference([0, 0, 0, 0])); // 0

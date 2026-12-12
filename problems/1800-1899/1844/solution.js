@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=1844 lang=javascript
+ * @lc app=leetcode.cn id=1844 lang=javascript
  *
- * [1844] Replace All Digits with Characters
+ * [1844] 将所有数字用字符替换
  */
 
 // @lc code=start
@@ -10,17 +10,25 @@
  * @return {string}
  */
 var replaceDigits = function(s) {
-    const arr = s.split('');
-    for (let i = 1; i < arr.length; i += 2) {
-        arr[i] = String.fromCharCode(arr[i - 1].charCodeAt(0) + +arr[i]);
+  let result = '';
+  for (let i = 0; i < s.length; i++) {
+    if (i % 2 === 1) {
+      result += String.fromCharCode(s.charCodeAt(i - 1) + Number(s[i]));
+    } else {
+      result += s[i];
     }
-    return arr.join('');
+  }
+  return result;
 };
 // @lc code=end
 
 // TEST:
-console.log(replaceDigits('a1c1e1'));       // 'abcdef'
-console.log(replaceDigits('a1b2c3d4e'));     // 'abbdcfdhe'
-console.log(replaceDigits('a0'));             // 'aa'
-console.log(replaceDigits('z0'));             // 'zz'
-console.log(replaceDigits('a1'));             // 'ab'
+const assert = require('assert');
+
+assert.strictEqual(replaceDigits("a1c1e1"), "abcdef");
+assert.strictEqual(replaceDigits("a1b2c3d4e"), "abbdcfdhe");
+assert.strictEqual(replaceDigits("a"), "a");
+assert.strictEqual(replaceDigits("x0"), "xx");
+assert.strictEqual(replaceDigits("a1c1e1g3"), "abcdefgj");
+
+console.log('All local tests passed');

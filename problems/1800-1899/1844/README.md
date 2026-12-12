@@ -1,62 +1,85 @@
-# [1844] Replace All Digits with Characters
+# [1844] 将所有数字用字符替换
 
 ## Description
 
-[LeetCode Problem Description](https://leetcode.com/problems/replace-all-digits-with-characters/description/)
-
-* algorithms
-* Easy (82.69%)
-* Likes:    899
-* Dislikes: 117
-* Testcase Example:  '"a1c1e1"'
 
 ```md
-You are given a 0-indexed string s that has lowercase English letters in its even indices and digits in its odd indices.
-You must perform an operation shift(c, x), where c is a character and x is a digit, that returns the xth character after c.
+https://leetcode.cn/problems/replace-all-digits-with-characters/description/
+* algorithms
+* Easy (80.07%)
+* Likes:    32
+* Dislikes: -
+* Testcase Example:  '"a1c1e1"'
+给你一个下标从 0 开始的字符串 s ，它的 偶数 下标处为小写英文字母，奇数 下标处为数字。
+定义一个函数 shift(c, x) ，其中 c 是一个字符且 x 是一个数字，函数返回字母表中 c 后面第 x 个字符。
+比方说，shift('a', 5) = 'f' 和 shift('x', 0) = 'x' 。
+对于每个 奇数 下标 i ，你需要将数字 s[i] 用 shift(s[i-1], s[i]) 替换。
+请你替换所有数字以后，将字符串 s 返回。题目 保证 shift(s[i-1], s[i]) 不会超过 'z' 。
 
-For example, shift(&#39;a&#39;, 5) = &#39;f&#39; and shift(&#39;x&#39;, 0) = &#39;x&#39;.
+示例 1：
+输入：s = "a1c1e1"
+输出："abcdef"
+解释：数字被替换结果如下：
+- s[1] -> shift('a',1) = 'b'
+- s[3] -> shift('c',1) = 'd'
+- s[5] -> shift('e',1) = 'f'
+示例 2：
+输入：s = "a1b2c3d4e"
+输出："abbdcfdhe"
+解释：数字被替换结果如下：
+- s[1] -> shift('a',1) = 'b'
+- s[3] -> shift('b',2) = 'd'
+- s[5] -> shift('c',3) = 'f'
+- s[7] -> shift('d',4) = 'h'
 
-For every odd index i, you want to replace the digit s[i] with the result of the shift(s[i-1], s[i]) operation.
-Return s after replacing all digits. It is guaranteed that shift(s[i-1], s[i]) will never exceed &#39;z&#39;.
-Note that shift(c, x) is not a preloaded function, but an operation to be implemented as part of the solution.
-
-Example 1:
-
-Input: s = 'a1c1e1'
-Output: 'abcdef'
-Explanation: The digits are replaced as follows:
-- s[1] -> shift(&#39;a&#39;,1) = &#39;b&#39;
-- s[3] -> shift(&#39;c&#39;,1) = &#39;d&#39;
-- s[5] -> shift(&#39;e&#39;,1) = &#39;f&#39;
-Example 2:
-
-Input: s = 'a1b2c3d4e'
-Output: 'abbdcfdhe'
-Explanation: The digits are replaced as follows:
-- s[1] -> shift(&#39;a&#39;,1) = &#39;b&#39;
-- s[3] -> shift(&#39;b&#39;,2) = &#39;d&#39;
-- s[5] -> shift(&#39;c&#39;,3) = &#39;f&#39;
-- s[7] -> shift(&#39;d&#39;,4) = &#39;h&#39;
-
-Constraints:
-
+提示：
 1 <= s.length <= 100
-s consists only of lowercase English letters and digits.
-shift(s[i-1], s[i]) <= &#39;z&#39; for all odd indices i.
-
+s 只包含小写英文字母和数字。
+对所有 奇数 下标处的 i ，满足 shift(s[i-1], s[i]) <= 'z' 。
+Hint 1: We just need to replace every even positioned character with the character s[i] positions ahead of the character preceding it
+Hint 2: Get the position of the preceeding character in alphabet then advance it s[i] positions and get the character at that position
 
 ```
 
-## 题目翻译
+## Description (English)
 
-给定字符串 s（偶数位为小写字母，奇数位为数字），将每个奇数位的数字替换为 shift(前一个字符, 该数字)，即前一个字符后移 x 位。
+You are given a 0-indexed string `s` that has lowercase English letters at even indices and digits at odd indices.
 
-## 解题思路
+Define `shift(c, x)`, where `c` is a character and `x` is a digit, to return the `x`-th character after `c` in the alphabet.
 
-**模拟**
+- For example, `shift('a', 5) = 'f'` and `shift('x', 0) = 'x'`.
 
-遍历奇数位，用 charCode 偏移替换。O(n)。
+For every odd index `i`, you need to replace the digit `s[i]` with `shift(s[i-1], s[i])`.
+
+Return `s` after replacing all digits. It is guaranteed that `shift(s[i-1], s[i])` will never exceed `'z'`.
+
+Example 1:
+
+- Input: s = "a1c1e1"
+- Output: "abcdef"
+- Explanation: digits are replaced as follows:
+  - s[1] -> shift('a',1) = 'b'
+  - s[3] -> shift('c',1) = 'd'
+  - s[5] -> shift('e',1) = 'f'
+
+Example 2:
+
+- Input: s = "a1b2c3d4e"
+- Output: "abbdcfdhe"
+- Explanation: digits are replaced as follows:
+  - s[1] -> shift('a',1) = 'b'
+  - s[3] -> shift('b',2) = 'd'
+  - s[5] -> shift('c',3) = 'f'
+  - s[7] -> shift('d',4) = 'h'
+
+Constraints:
+
+- 1 <= s.length <= 100
+- s consists only of lowercase English letters and digits.
+- For all odd indices i, shift(s[i-1], s[i]) <= 'z' is guaranteed.
 
 ## Solution
+
+模拟题：遍历字符串，奇数下标处的数字字符 `s[i]` 替换为 `String.fromCharCode(s[i-1].charCodeAt(0) + Number(s[i]))`，偶数下标字符保持不变。时间复杂度 O(n)，空间复杂度 O(n)（拼接结果串）。
 
 [SourceCode](./solution.js)

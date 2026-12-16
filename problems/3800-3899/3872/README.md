@@ -1,35 +1,35 @@
-# [3872] Longest Arithmetic Sequence After Changing At Most One Element
+# [3872] 替换最多一个元素后的最长等差子数组
 
 ## Description
 
-[LeetCode Problem Description](https://leetcode.com/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/)
-
-* algorithms
-* Medium (21.82%)
-* Likes:    122
-* Dislikes: 12
-* Testcase Example:  '[9,7,5,10,1]'
 
 ```md
-You are given an integer array nums.
-A subarray is arithmetic if the difference between consecutive elements in the subarray is constant.
-You can replace at most one element in nums with any integer. Then, you select an arithmetic subarray from nums.
-Return an integer denoting the maximum length of the arithmetic subarray you can select.
+https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/description/
+* algorithms
+* Medium (27.76%)
+* Likes:    12
+* Dislikes: -
+* Testcase Example:  '[9,7,5,10,1]'
+给你一个整数数组 nums。
+如果子数组中相邻元素的差值是一个常数，那么这个子数组被称为 等差子数组。
+你可以将 nums 中的 最多 一个元素替换为任意一个 整数。然后，从 nums 中选择一个等差子数组。
+返回一个整数，该整数表示你可以选择的 最长 等差子数组的长度。
+子数组 是数组中一段连续的元素序列。
 
-Example 1:
-Input: nums = [9,7,5,10,1]
-Output: 5
-Explanation:
-Replace nums[3] = 10 with 3. The array becomes [9, 7, 5, 3, 1].
-Select the subarray [9, 7, 5, 3, 1], which is arithmetic because consecutive elements have a common difference of -2.
-Example 2:
-Input: nums = [1,2,6,7]
-Output: 3
-Explanation:
-Replace nums[0] = 1 with -2. The array becomes [-2, 2, 6, 7].
-Select the subarray [-2, 2, 6, 7], which is arithmetic because consecutive elements have a common difference of 4.
+示例 1：
+输入： nums = [9,7,5,10,1]
+输出： 5
+解释：
+将 nums[3] = 10 替换为 3，数组变为 [9, 7, 5, 3, 1]。
+选择子数组 [9, 7, 5, 3, 1]，它是等差数组，相邻元素的公差为 -2。
+示例 2：
+输入： nums = [1,2,6,7]
+输出： 3
+解释：
+将 nums[0] = 1 替换为 -2，数组变为 [-2, 2, 6, 7]。
+选择子数组 [-2, 2, 6, 7]，它是等差数组，相邻元素的公差为 4。
 
-Constraints:
+提示：
 4 <= nums.length <= 105
 1 <= nums[i] <= 105
 Hint 1: Precompute L[i] = length of longest arithmetic subarray ending at i using fixed differences.
@@ -39,46 +39,50 @@ Hint 4: Also consider extending only left or only right, and take the maximum ov
 
 ```
 
+## Description (English)
+
+Given an integer array `nums`.
+
+A subarray is called an **arithmetic subarray** if the difference between each pair of adjacent elements is constant.
+
+You may replace **at most one** element of `nums` with **any** integer. Then, choose an arithmetic subarray from `nums`.
+
+Return an integer representing the length of the **longest** arithmetic subarray you can choose.
+
+A subarray is a contiguous, non-empty sequence of elements within an array.
+
+Example 1:
+Input: nums = [9,7,5,10,1]
+Output: 5
+Explanation: Replace nums[3] = 10 with 3, the array becomes [9, 7, 5, 3, 1]. Choose the subarray [9, 7, 5, 3, 1], which is an arithmetic array with common difference -2.
+
+Example 2:
+Input: nums = [1,2,6,7]
+Output: 3
+Explanation: Replace nums[0] = 1 with -2, the array becomes [-2, 2, 6, 7]. Choose the subarray [-2, 2, 6, 7], which is an arithmetic array with common difference 4.
+
+Constraints:
+- 4 <= nums.length <= 10^5
+- 1 <= nums[i] <= 10^5
+
+## Approach
+
+O(n) prefix/suffix DP with a bridging check.
+
+Let `delta[k] = nums[k] - nums[k-1]` (k >= 1). Precompute:
+
+- `L[i]`: length of the longest arithmetic subarray **ending** at index `i` in the original array. `L[0] = 1`; `L[i] = (delta[i] == delta[i-1]) ? L[i-1] + 1 : 2`. Any arithmetic subarray of length >= 2 ending at `i` has difference exactly `delta[i]`, so when `delta[i-1] != delta[i]` the best is a pair (length 2).
+- `R[i]`: length of the longest arithmetic subarray **starting** at index `i`. Symmetric, computed from the right: `R[n-1] = 1`; `R[n-2] = 2`; `R[i] = (delta[i+1] == delta[i+2]) ? R[i+1] + 1 : 2`.
+
+Now take the maximum over all candidates:
+
+1. **No replacement** (or replaced element not in the chosen subarray): `max(L)`.
+2. **Replace index `i`, subarray ends at `i`** (extends left only): the only useful difference is `delta[i-1]`, giving `L[i-1] + 1` (valid for `i >= 1`).
+3. **Replace index `i`, subarray starts at `i`** (extends right only): symmetric, `R[i+1] + 1` (valid for `i <= n-2`).
+4. **Replace interior index `i`, subarray spans both sides** (`1 <= i <= n-2`): the replaced value `x` must satisfy `x - nums[i-1] = nums[i+1] - x = d`, so `d = (nums[i+1] - nums[i-1]) / 2` is forced and must be an integer. Then the left part is a run ending at `i-1` with difference `d` — which is `L[i-1]` if `i >= 2` and `delta[i-1] == d`, else just `1`; symmetrically the right part is `R[i+1]` if `i <= n-3` and `delta[i+1] == d`, else `1`. Candidate = leftPart + 1 + rightPart.
+
+Answer = max of all candidates. Time O(n), space O(n).
+
 ## Solution
 
 [SourceCode](./solution.js)
-
-## 题目翻译
-
-给你一个整数数组 `nums`。
-
-如果一个**子数组**中相邻元素的差为常数，则称该子数组为等差子数组。
-
-你可以将 `nums` 中**至多一个**元素替换为任意整数，然后从 `nums` 中选取一个等差子数组。
-
-返回你能选出的等差子数组的最大长度。
-
-示例 1：
-输入：`nums = [9,7,5,10,1]`
-输出：`5`
-解释：把 `nums[3] = 10` 替换为 3，数组变为 `[9, 7, 5, 3, 1]`，公差为 -2，整个数组都是等差子数组。
-
-示例 2：
-输入：`nums = [1,2,6,7]`
-输出：`3`
-解释：把 `nums[0] = 1` 替换为 -2，数组变为 `[-2, 2, 6, 7]`，公差为 4，取子数组 `[-2, 2, 6]` 等等，长度为 3。（注：取 `[-2,2,6,7]` 中前三/后三个均可，最优长度 3。）
-
-约束：
-- `4 <= nums.length <= 10^5`
-- `1 <= nums[i] <= 10^5`
-
-## 解题思路
-
-预处理两个数组（O(n)）：
-
-- `L[i]`：以 `i` 结尾的最长等差子数组长度（`L[i] = L[i-1]+1` 若差值延续，否则为 2；`L[0]=1`）。
-- `R[i]`：以 `i` 开头的最长等差子数组长度（对称定义）。
-
-枚举"被替换的位置 p"与所选子数组中 p 的位置，共四种情况取最大：
-
-1. **不替换**：`max(L[i])`。
-2. **p 是子数组左端点**：右侧保留原始等差段，答案 `1 + R[p+1]`（新值可任取，无约束）。
-3. **p 是子数组右端点**：同理 `1 + L[p-1]`。
-4. **p 在子数组内部**（`l < p < r`）：新值 x 需满足 `nums[p-1], x, nums[p+1]` 等差，故公差被迫为 `d = (nums[p+1] - nums[p-1]) / 2`，且差必须为偶数。左侧贡献：若 `p-1 >= 1` 且 `nums[p-1]-nums[p-2] === d` 则为 `L[p-1]`，否则只能取 `1`（左段只留 `p-1` 一个元素）；右侧对称：若 `p+1 <= n-2` 且 `nums[p+2]-nums[p+1] === d` 则为 `R[p+1]`，否则为 `1`。候选为 `left + 1 + right`。
-
-整体 O(n) 时间、O(n) 空间。

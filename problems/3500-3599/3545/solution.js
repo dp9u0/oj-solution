@@ -1,7 +1,7 @@
 /*
- * @lc app=leetcode id=3545 lang=javascript
+ * @lc app=leetcode.cn id=3545 lang=javascript
  *
- * [3545] Minimum Deletions for At Most K Distinct Characters
+ * [3545] 不同字符数量最多为 K 时的最少删除数
  */
 
 // @lc code=start
@@ -12,13 +12,14 @@
  */
 var minDeletion = function(s, k) {
     const freq = new Array(26).fill(0);
-    for (const c of s) freq[c.charCodeAt(0) - 97]++;
-    const counts = freq.filter(f => f > 0).sort((a, b) => a - b);
-    let deletions = 0;
-    for (let i = 0; i < counts.length - k; i++) {
-        deletions += counts[i];
-    }
-    return deletions;
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+    const counts = freq.filter(c => c > 0);
+    const d = counts.length - k;
+    if (d <= 0) return 0;
+    counts.sort((a, b) => a - b);
+    let del = 0;
+    for (let i = 0; i < d; i++) del += counts[i];
+    return del;
 };
 // @lc code=end
 
@@ -26,5 +27,7 @@ var minDeletion = function(s, k) {
 console.log(minDeletion("abc", 2)); // 1
 console.log(minDeletion("aabb", 2)); // 0
 console.log(minDeletion("yyyzz", 1)); // 2
-console.log(minDeletion("aaabbbcccddd", 1)); // 6
 console.log(minDeletion("a", 1)); // 0
+console.log(minDeletion("abcde", 1)); // 4
+console.log(minDeletion("aaabbbccc", 2)); // 3
+console.log(minDeletion("abcdef", 6)); // 0
